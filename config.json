@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "managerUsername": "",
+  "version": 5,
+  "managerUsername": "Bigtwin_ua",
   "botUsername": "",
   "apiUrl": "",
   "usdUah": 45.5,
@@ -30,37 +30,34 @@
           { "upTo": 1999.99, "fee": 95 }, { "upTo": 3999.99, "fee": 110 }, { "upTo": 5999.99, "fee": 125 }, { "upTo": 7999.99, "fee": 145 },
           { "upTo": null, "fee": 160 }
         ] },
-        { "name": "Gate fee", "inCustoms": false, "amount": 95 },
-        { "name": "Environmental fee", "inCustoms": false, "amount": 15 },
-        { "name": "Title fee", "inCustoms": false, "amount": 20 }
+        { "name": "Gate fee", "inCustoms": true, "amount": 95 },
+        { "name": "Environmental fee", "inCustoms": true, "amount": 15 },
+        { "name": "Title fee", "inCustoms": true, "amount": 20 }
       ]
     },
     {
       "id": "iaai",
       "name": "IAAI",
       "hosts": ["iaai.com"],
-      "note": "Приблизно, за сторонніми калькуляторами (листопад 2026), Standard Volume без ліцензії дилера. Звірте з iaai.com або зі своїм інвойсом.",
+      "note": "Buyer fee від $500 — за розрахунками з вашого акаунта IAAI (грудень 2026); до $500 — стандартна таблиця (приблизно).",
       "fees": [
         { "name": "Buyer fee", "inCustoms": true, "tiers": [
           { "upTo": 49.99, "fee": 25 }, { "upTo": 99.99, "fee": 45 }, { "upTo": 199.99, "fee": 80 }, { "upTo": 299.99, "fee": 130 },
           { "upTo": 349.99, "fee": 137.5 }, { "upTo": 399.99, "fee": 145 }, { "upTo": 449.99, "fee": 175 }, { "upTo": 499.99, "fee": 185 },
-          { "upTo": 549.99, "fee": 205 }, { "upTo": 599.99, "fee": 210 }, { "upTo": 699.99, "fee": 240 }, { "upTo": 799.99, "fee": 270 },
-          { "upTo": 899.99, "fee": 295 }, { "upTo": 999.99, "fee": 320 }, { "upTo": 1199.99, "fee": 375 }, { "upTo": 1299.99, "fee": 395 },
-          { "upTo": 1399.99, "fee": 410 }, { "upTo": 1499.99, "fee": 430 }, { "upTo": 1599.99, "fee": 445 }, { "upTo": 1699.99, "fee": 465 },
-          { "upTo": 1799.99, "fee": 485 }, { "upTo": 1999.99, "fee": 510 }, { "upTo": 2399.99, "fee": 535 }, { "upTo": 2499.99, "fee": 570 },
-          { "upTo": 2999.99, "fee": 610 }, { "upTo": 3499.99, "fee": 655 }, { "upTo": 3999.99, "fee": 705 }, { "upTo": 4499.99, "fee": 725 },
-          { "upTo": 4999.99, "fee": 750 }, { "upTo": 5499.99, "fee": 775 }, { "upTo": 5999.99, "fee": 800 }, { "upTo": 6499.99, "fee": 825 },
-          { "upTo": 6999.99, "fee": 845 }, { "upTo": 7499.99, "fee": 880 }, { "upTo": 7999.99, "fee": 900 }, { "upTo": 8499.99, "fee": 925 },
-          { "upTo": 9999.99, "fee": 945 }, { "upTo": 14999.99, "fee": 1000 }, { "upTo": null, "percent": 7.5 }
+          { "upTo": 999.99, "fee": 145 }, { "upTo": 1499.99, "fee": 250 }, { "upTo": 1999.99, "fee": 315 }, { "upTo": 2499.99, "fee": 390 },
+          { "upTo": 2999.99, "fee": 460 }, { "upTo": 3499.99, "fee": 505 }, { "upTo": 3999.99, "fee": 555 }, { "upTo": 4499.99, "fee": 600 },
+          { "upTo": 4999.99, "fee": 625 }, { "upTo": 5499.99, "fee": 650 }, { "upTo": 5999.99, "fee": 675 }, { "upTo": 6499.99, "fee": 700 },
+          { "upTo": 6999.99, "fee": 720 }, { "upTo": 7499.99, "fee": 755 }, { "upTo": 7999.99, "fee": 775 }, { "upTo": 8999.99, "fee": 800 },
+          { "upTo": 9999.99, "fee": 820 }, { "upTo": 12499.99, "fee": 850 }, { "upTo": 14999.99, "fee": 890 }, { "upTo": null, "percent": 6 }
         ] },
         { "name": "Live bid fee (онлайн)", "inCustoms": true, "tiers": [
           { "upTo": 99.99, "fee": 0 }, { "upTo": 499.99, "fee": 50 }, { "upTo": 999.99, "fee": 65 }, { "upTo": 1499.99, "fee": 85 },
           { "upTo": 1999.99, "fee": 95 }, { "upTo": 3999.99, "fee": 110 }, { "upTo": 5999.99, "fee": 125 }, { "upTo": 7999.99, "fee": 145 },
           { "upTo": null, "fee": 160 }
         ] },
-        { "name": "Service fee", "inCustoms": false, "amount": 105 },
-        { "name": "Environmental fee", "inCustoms": false, "amount": 15 },
-        { "name": "Title fee", "inCustoms": false, "amount": 20 }
+        { "name": "Service fee", "inCustoms": true, "amount": 105 },
+        { "name": "EH&S and Fuel Surcharge", "inCustoms": true, "amount": 25 },
+        { "name": "Title fee", "inCustoms": true, "amount": 20 }
       ]
     },
     {
