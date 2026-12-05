@@ -1,0 +1,123 @@
+{
+  "version": 4,
+  "managerUsername": "",
+  "botUsername": "",
+  "apiUrl": "",
+  "usdUah": 41.5,
+  "eurUsd": 1.14,
+  "auctionEntry": 250,
+  "auctions": [
+    {
+      "id": "copart",
+      "name": "Copart",
+      "hosts": ["copart.com"],
+      "note": "Приблизно, за сторонніми калькуляторами (листопад 2026), для оплати переказом без ліцензії дилера. Звірте з copart.com/content/us/en/fees або зі своїм інвойсом.",
+      "fees": [
+        { "name": "Buyer fee", "inCustoms": true, "tiers": [
+          { "upTo": 49.99, "fee": 25 }, { "upTo": 99.99, "fee": 45 }, { "upTo": 199.99, "fee": 80 }, { "upTo": 299.99, "fee": 130 },
+          { "upTo": 349.99, "fee": 137.5 }, { "upTo": 399.99, "fee": 145 }, { "upTo": 449.99, "fee": 175 }, { "upTo": 499.99, "fee": 185 },
+          { "upTo": 549.99, "fee": 205 }, { "upTo": 599.99, "fee": 210 }, { "upTo": 699.99, "fee": 240 }, { "upTo": 799.99, "fee": 270 },
+          { "upTo": 899.99, "fee": 295 }, { "upTo": 999.99, "fee": 320 }, { "upTo": 1199.99, "fee": 375 }, { "upTo": 1299.99, "fee": 395 },
+          { "upTo": 1399.99, "fee": 410 }, { "upTo": 1499.99, "fee": 430 }, { "upTo": 1599.99, "fee": 445 }, { "upTo": 1699.99, "fee": 465 },
+          { "upTo": 1799.99, "fee": 485 }, { "upTo": 1999.99, "fee": 510 }, { "upTo": 2399.99, "fee": 535 }, { "upTo": 2499.99, "fee": 570 },
+          { "upTo": 2999.99, "fee": 610 }, { "upTo": 3499.99, "fee": 655 }, { "upTo": 3999.99, "fee": 705 }, { "upTo": 4499.99, "fee": 725 },
+          { "upTo": 4999.99, "fee": 750 }, { "upTo": 5499.99, "fee": 775 }, { "upTo": 5999.99, "fee": 800 }, { "upTo": 6499.99, "fee": 825 },
+          { "upTo": 6999.99, "fee": 845 }, { "upTo": 7499.99, "fee": 880 }, { "upTo": 7999.99, "fee": 900 }, { "upTo": 8499.99, "fee": 925 },
+          { "upTo": 9999.99, "fee": 945 }, { "upTo": 14999.99, "fee": 1000 }, { "upTo": null, "percent": 7.5 }
+        ] },
+        { "name": "Virtual bid fee (онлайн)", "inCustoms": true, "tiers": [
+          { "upTo": 99.99, "fee": 0 }, { "upTo": 499.99, "fee": 50 }, { "upTo": 999.99, "fee": 65 }, { "upTo": 1499.99, "fee": 85 },
+          { "upTo": 1999.99, "fee": 95 }, { "upTo": 3999.99, "fee": 110 }, { "upTo": 5999.99, "fee": 125 }, { "upTo": 7999.99, "fee": 145 },
+          { "upTo": null, "fee": 160 }
+        ] },
+        { "name": "Gate fee", "inCustoms": false, "amount": 95 },
+        { "name": "Environmental fee", "inCustoms": false, "amount": 15 },
+        { "name": "Title fee", "inCustoms": false, "amount": 20 }
+      ]
+    },
+    {
+      "id": "iaai",
+      "name": "IAAI",
+      "hosts": ["iaai.com"],
+      "note": "Приблизно, за сторонніми калькуляторами (листопад 2026), Standard Volume без ліцензії дилера. Звірте з iaai.com або зі своїм інвойсом.",
+      "fees": [
+        { "name": "Buyer fee", "inCustoms": true, "tiers": [
+          { "upTo": 49.99, "fee": 25 }, { "upTo": 99.99, "fee": 45 }, { "upTo": 199.99, "fee": 80 }, { "upTo": 299.99, "fee": 130 },
+          { "upTo": 349.99, "fee": 137.5 }, { "upTo": 399.99, "fee": 145 }, { "upTo": 449.99, "fee": 175 }, { "upTo": 499.99, "fee": 185 },
+          { "upTo": 549.99, "fee": 205 }, { "upTo": 599.99, "fee": 210 }, { "upTo": 699.99, "fee": 240 }, { "upTo": 799.99, "fee": 270 },
+          { "upTo": 899.99, "fee": 295 }, { "upTo": 999.99, "fee": 320 }, { "upTo": 1199.99, "fee": 375 }, { "upTo": 1299.99, "fee": 395 },
+          { "upTo": 1399.99, "fee": 410 }, { "upTo": 1499.99, "fee": 430 }, { "upTo": 1599.99, "fee": 445 }, { "upTo": 1699.99, "fee": 465 },
+          { "upTo": 1799.99, "fee": 485 }, { "upTo": 1999.99, "fee": 510 }, { "upTo": 2399.99, "fee": 535 }, { "upTo": 2499.99, "fee": 570 },
+          { "upTo": 2999.99, "fee": 610 }, { "upTo": 3499.99, "fee": 655 }, { "upTo": 3999.99, "fee": 705 }, { "upTo": 4499.99, "fee": 725 },
+          { "upTo": 4999.99, "fee": 750 }, { "upTo": 5499.99, "fee": 775 }, { "upTo": 5999.99, "fee": 800 }, { "upTo": 6499.99, "fee": 825 },
+          { "upTo": 6999.99, "fee": 845 }, { "upTo": 7499.99, "fee": 880 }, { "upTo": 7999.99, "fee": 900 }, { "upTo": 8499.99, "fee": 925 },
+          { "upTo": 9999.99, "fee": 945 }, { "upTo": 14999.99, "fee": 1000 }, { "upTo": null, "percent": 7.5 }
+        ] },
+        { "name": "Live bid fee (онлайн)", "inCustoms": true, "tiers": [
+          { "upTo": 99.99, "fee": 0 }, { "upTo": 499.99, "fee": 50 }, { "upTo": 999.99, "fee": 65 }, { "upTo": 1499.99, "fee": 85 },
+          { "upTo": 1999.99, "fee": 95 }, { "upTo": 3999.99, "fee": 110 }, { "upTo": 5999.99, "fee": 125 }, { "upTo": 7999.99, "fee": 145 },
+          { "upTo": null, "fee": 160 }
+        ] },
+        { "name": "Service fee", "inCustoms": false, "amount": 105 },
+        { "name": "Environmental fee", "inCustoms": false, "amount": 15 },
+        { "name": "Title fee", "inCustoms": false, "amount": 20 }
+      ]
+    },
+    {
+      "id": "other",
+      "name": "Інше (дилер / приватно)",
+      "hosts": [],
+      "note": "",
+      "fees": []
+    }
+  ],
+  "usDelivery": [
+    { "name": "Північний схід", "price": 400, "freight": 0, "states": "NJ NY PA CT MA RI NH VT ME DE MD DC VA WV" },
+    { "name": "Південний схід", "price": 450, "freight": 1, "states": "NC SC GA FL AL TN KY MS" },
+    { "name": "Південь / центр", "price": 550, "freight": 2, "states": "TX LA OK AR NM KS MO CO" },
+    { "name": "Середній захід", "price": 600, "freight": 0, "states": "OH MI IN IL WI MN IA NE SD ND" },
+    { "name": "Захід", "price": 800, "freight": 3, "states": "CA NV AZ OR WA UT ID MT WY" }
+  ],
+  "freight": [
+    { "name": "Нью-Джерсі → Клайпеда", "price": 500 },
+    { "name": "Саванна → Клайпеда", "price": 600 },
+    { "name": "Х'юстон → Клайпеда", "price": 650 },
+    { "name": "Лос-Анджелес → Клайпеда", "price": 900 }
+  ],
+  "ccRules": [
+    { "pattern": "^f\\w+p$", "from": 2019, "to": null, "cc": 1868 },
+    { "pattern": "^f\\w+p$", "from": 2017, "to": 2018, "cc": 1746 },
+    { "pattern": "cvo|^fl\\w*se\\d?$|^fx\\w*se\\d?$", "from": 2018, "to": null, "cc": 1923 },
+    { "pattern": "cvo|^fl\\w*se\\d?$|^fx\\w*se\\d?$", "from": 2017, "to": 2017, "cc": 1868 },
+    { "pattern": "cvo|^fl\\w*se\\d?$|^fx\\w*se\\d?$", "from": 2007, "to": 2016, "cc": 1801 },
+    { "pattern": "^f\\w+st$", "from": 2022, "to": null, "cc": 1923 },
+    { "pattern": "^fl(hx|tr|ht|hr)", "from": 2024, "to": null, "cc": 1923 },
+    { "pattern": "^fl(hxs|trxs|htk|htcul|hxst)", "from": 2019, "to": 2023, "cc": 1868 },
+    { "pattern": "^(fxbrs|fxfbs|flfbs|fxdrs|fxlrs|flhcs|fxsts|fxbbs|flsl?s)$", "from": 2018, "to": null, "cc": 1868 },
+    { "pattern": "^fl(h|t)", "from": 2017, "to": 2023, "cc": 1746 },
+    { "pattern": "^fl(h|t)", "from": 2014, "to": 2016, "cc": 1690 },
+    { "pattern": "^fl(h|t)", "from": 2007, "to": 2013, "cc": 1584 },
+    { "pattern": "^fxd", "from": 2012, "to": 2017, "cc": 1690 },
+    { "pattern": "^fxd", "from": 2007, "to": 2011, "cc": 1584 },
+    { "pattern": "^f[lx]", "from": 2018, "to": null, "cc": 1746 },
+    { "pattern": "^f[lx]", "from": 2012, "to": 2017, "cc": 1690 },
+    { "pattern": "^f[lx]", "from": 2007, "to": 2011, "cc": 1584 },
+    { "pattern": "^xl\\s?883|883", "from": null, "to": null, "cc": 883 },
+    { "pattern": "^xl|1200", "from": null, "to": null, "cc": 1202 },
+    { "pattern": "^rh975|nightster", "from": null, "to": null, "cc": 975 },
+    { "pattern": "^ra1250|pan.?america|^rh1250|sportster.?s", "from": null, "to": null, "cc": 1252 }
+  ],
+  "payment": { "fixed": 100, "percent": 3, "label": "Оплата лоту (SWIFT)" },
+  "lithuania": 800,
+  "customs": {
+    "deliveryForCustomsValue": 850,
+    "dutyPercent": 10,
+    "exciseEurPerCc": 0.447,
+    "vatPercent": 20
+  },
+  "lvivKyiv": 200,
+  "broker": 0,
+  "services": 500,
+  "certification": 0,
+  "registration": 0
+}

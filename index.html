@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Калькулятор пригону мотоцикла з США</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --bg2: var(--tg-theme-secondary-bg-color, #f2f2f5);
+    --text: var(--tg-theme-text-color, #111111);
+    --hint: var(--tg-theme-hint-color, #8a8a8e);
+    --accent: var(--tg-theme-button-color, #2481cc);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --line: color-mix(in srgb, var(--hint) 25%, transparent);
+    --warn: #c27c00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg2); color: var(--text); }
+  main { max-width: 560px; margin: 0 auto; padding: 12px 12px 96px; }
+  h1 { font-size: 19px; margin: 6px 4px 12px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--hint); margin: 18px 8px 6px; font-weight: 600; }
+  .card { background: var(--bg); border-radius: 12px; padding: 4px 14px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row label { flex: 1; }
+  .row small, .hintline { display: block; color: var(--hint); font-size: 12px; }
+  .hintline.warn { color: var(--warn); }
+  input, select, textarea { font: inherit; color: var(--text); background: var(--bg2); border: 0; border-radius: 8px; padding: 8px 10px; width: 150px; text-align: right; }
+  select { text-align: left; width: 210px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); }
+  .linkbox { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .linkbox textarea { width: 100%; text-align: left; resize: none; height: 64px; margin-top: 6px; }
+  .found { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { background: var(--bg2); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
+  .tabs { display: flex; gap: 6px; margin: 0 4px 8px; }
+  .tabs button { flex: 1; }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 10px 14px; background: var(--bg); color: var(--text); cursor: pointer; }
+  button.primary, .tabs button.on { background: var(--accent); color: var(--accent-text); }
+  .line { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .line:last-child { border-bottom: 0; }
+  .line span:first-child small { color: var(--hint); display: block; font-size: 12px; }
+  .line span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .total { font-size: 22px; font-weight: 700; display: flex; justify-content: space-between; padding: 12px 0 4px; }
+  .uah { color: var(--hint); text-align: right; padding-bottom: 10px; }
+  .actions { display: flex; gap: 8px; margin-top: 14px; }
+  .actions button { flex: 1; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 4px 2px; vertical-align: top; }
+  td input, td select { width: 100%; text-align: left; }
+  td.n input { text-align: right; }
+  .note { color: var(--warn); font-size: 12px; padding: 6px 0; }
+  .hidden { display: none; }
+  .del { background: transparent; color: var(--hint); padding: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🏍 Пригон мотоцикла з США</h1>
+  <div class="tabs" id="tabs">
+    <button data-tab="calc" class="on">Калькулятор</button>
+    <button data-tab="admin" class="hidden" id="adminTab">Ставки</button>
+  </div>
+
+  <section id="calc">
+    <h2>Лот</h2>
+    <div class="card">
+      <div class="linkbox">
+        <label for="link">Посилання на лот з аукціону</label>
+        <textarea id="link" placeholder="https://www.copart.com/lot/…"></textarea>
+        <div class="found" id="found"></div>
+        <span class="hintline" id="linkHint">Вставте посилання — аукціон, штат і об'єм двигуна визначаться автоматично.</span>
+        <button class="primary hidden" id="photos" style="width:100%;margin-top:10px">📷 Фото і точні дані лота</button>
+      </div>
+      <div class="row"><label>Ціна лота, $<small>ваша ставка на аукціоні</small></label><input id="bid" type="number" inputmode="decimal" value="5000"></div>
+      <div class="row"><label>Об'єм двигуна, см³<small id="ccHint"></small></label><input id="cc" type="number" inputmode="numeric" placeholder="—"></div>
+    </div>
+
+    <h2>Логістика</h2>
+    <div class="card">
+      <div class="row"><label>Аукціон</label><select id="auction"></select></div>      <div class="row"><label>Штат майданчика<small id="zoneHint"></small></label><select id="state"></select></div>
+      <div class="row"><label>Фрахт</label><select id="freight"></select></div>
+    </div>
+
+    <h2>Розрахунок</h2>
+    <div class="card" id="breakdown"></div>
+
+    <div class="actions">
+      <button class="primary" id="send">Надіслати менеджеру</button>
+      <button id="share">Поділитися</button>
+    </div>
+  </section>
+
+  <section id="admin" class="hidden"></section>
+</main>
+
+<script type="module">
+import { parseLink, zoneOf, statesOf, calculate, summaryText, usd, uah, startParam } from './calc.mjs';
+
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const isAdmin = new URLSearchParams(location.search).has('admin');
+let cfg;
+let lot = {};          // що вдалося визначити з посилання
+let ccManual = false;  // користувач сам змінив об'єм
+let last;
+
+function readInput() {
+  return { bid: +$('bid').value || 0, cc: +$('cc').value || 0, auctionIdx: +$('auction').value, state: $('state').value, freightIdx: $('freight').value };
+}
+
+function render() {
+  const inp = readInput();
+  const r = calculate(cfg, inp);
+  last = { inp, r };
+  $('zoneHint').textContent = r.zone ? `${r.zone.name} — $${r.zone.price}` : '';
+  $('breakdown').innerHTML =
+    r.lines.map(([name, v, note]) =>
+      `<div class="line"><span>${esc(name)}${note ? `<small>${esc(note)}</small>` : ''}</span><span>${usd(v)}</span></div>`).join('') +
+    `<div class="total"><span>Разом</span><span>${usd(r.total)}</span></div>` +
+    `<div class="uah">≈ ${uah(r.total * cfg.usdUah)} за курсом ${cfg.usdUah}</div>`;
+  $('photos').classList.toggle('hidden', !(cfg.botUsername && startParam(lot, inp.bid)));}
+
+function setFreightFromZone() {
+  const z = zoneOf(cfg, $('state').value);
+  if (z && z.freight != null && cfg.freight[z.freight]) $('freight').value = z.freight;
+}
+
+// ---------- Дані з аукціону через домашній сервер (VIN, характеристики, штат) ----------
+let auction = { key: null, data: null, loading: false }, reqSeq = 0, fetchTimer;
+const lotKey = l => l.lotId && ['copart', 'iaai'].includes(l.auctionId) ? `${l.auctionId}_${l.lotId}` : null;
+
+async function fetchAuction(key, url) {
+  const seq = ++reqSeq;
+  auction = { key, data: null, loading: true };
+  setHint('⏳ Отримую дані лота з аукціону…');
+  try {
+    if (!tg?.initData) throw new Error('дані з аукціону підтягуються тільки в Telegram');
+    const r = await fetch(`${cfg.apiUrl.replace(/\/+$/, '')}/api/lot?url=${encodeURIComponent(url)}`, {
+      headers: { 'X-Telegram-Init-Data': tg.initData }, signal: AbortSignal.timeout(120000),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `помилка ${r.status}`);
+    if (seq !== reqSeq) return;
+    auction = { key, data: j, loading: false };
+  } catch (e) {
+    if (seq !== reqSeq) return;
+    auction = { key, data: { error: e.message }, loading: false };
+  }
+  onLink();
+}
+
+function onLink() {
+  lot = parseLink($('link').value, cfg);
+  const chips = [];
+  if (lot.error) { setHint(lot.error, true); $('found').innerHTML = ''; render(); return; }
+  const key = lotKey(lot);
+  if (key && cfg.apiUrl && auction.key !== key) {
+    clearTimeout(fetchTimer);
+    fetchTimer = setTimeout(() => fetchAuction(key, $('link').value.trim()), 500);
+  }
+  const ad = key && auction.key === key ? auction.data : null;
+  if (ad && !ad.error) {
+    if (ad.year) lot.year = ad.year;
+    if (ad.make) lot.make = ad.make;
+    if (ad.model) lot.model = ad.model;
+    if (ad.state) lot.state = ad.state;
+    if (ad.cc) lot.cc = { cc: ad.cc, why: ad.ccWhy || 'з аукціону' };
+  }
+  if (lot.auctionIdx != null) { $('auction').value = lot.auctionIdx; chips.push(cfg.auctions[lot.auctionIdx].name + (lot.lotId ? ' #' + lot.lotId : '')); }
+  if (lot.year) chips.push([lot.year, lot.make, lot.model].filter(Boolean).join(' '));
+  if (ad?.vin) chips.push('VIN ' + ad.vin);
+  if (lot.state) { chips.push(ad?.location || `${lot.state}${lot.city ? ', ' + lot.city : ''}`); $('state').value = lot.state; setFreightFromZone(); }
+  if (lot.cc && !ccManual) { $('cc').value = lot.cc.cc; $('ccHint').textContent = `визначено ${lot.cc.why} — перевірте`; }
+  else if (!lot.cc && !ccManual && lot.year) $('ccHint').textContent = 'модель не впізнано — вкажіть вручну';
+  $('found').innerHTML = chips.map(c => `<span class="chip">${esc(c)}</span>`).join('');
+  const missing = [];
+  if (!lot.state) missing.push('штат');
+  if (!lot.cc) missing.push('об\'єм двигуна');
+  if (!$('link').value.trim()) setHint('Вставте посилання — аукціон, штат і об\'єм двигуна визначаться автоматично.');
+  else if (auction.loading && auction.key === key) setHint('⏳ Отримую дані лота з аукціону…');
+  else if (ad?.error) setHint(`Не вдалося отримати дані з аукціону: ${ad.error}. ${missing.length ? 'Вкажіть ' + missing.join(', ') + ' вручну.' : 'Перевірте штат і об\'єм.'}`, true);
+  else if (missing.length) setHint(`З посилання не вдалося визначити: ${missing.join(', ')}. Вкажіть вручну або натисніть «Фото і точні дані».`, true);
+  else if (ad) setHint('Дані з аукціону підставлено. Перевірте об\'єм двигуна.');
+  else setHint('Дані з посилання підставлено. Перевірте об\'єм двигуна.');
+  render();
+}
+function setHint(text, warn) { $('linkHint').textContent = text; $('linkHint').classList.toggle('warn', !!warn); }
+
+const currentSummary = () => summaryText(cfg, {
+  title: [lot.year, lot.make, lot.model].filter(Boolean).join(' '),
+  link: $('link').value.trim(), state: $('state').value, cc: last.inp.cc,
+}, last.r);
+
+function fillSelect(sel, items, withEmpty) {
+  const prev = sel.value;
+  sel.innerHTML = (withEmpty ? '<option value="">— оберіть —</option>' : '') +
+    items.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+function fillSelects() {
+  fillSelect($('auction'), cfg.auctions.map((a, i) => [i, a.name]));
+  const states = cfg.usDelivery.flatMap(z => statesOf(z).map(s => [s, z])).sort((a, b) => a[0].localeCompare(b[0]));
+  fillSelect($('state'), states.map(([s, z]) => [s, `${s} — ${z.name}`]), true);
+  fillSelect($('freight'), cfg.freight.map((x, i) => [i, `${x.name} — $${x.price}`]));
+}
+
+$('link').addEventListener('input', onLink);
+$('cc').addEventListener('input', () => { ccManual = $('cc').value !== ''; $('ccHint').textContent = ccManual ? 'вказано вручну' : ''; render(); });
+$('state').addEventListener('change', () => { setFreightFromZone(); render(); });
+['bid', 'auction', 'freight'].forEach(id => $(id).addEventListener('input', render));
+
+const openTg = url => tg ? tg.openTelegramLink(url) : window.open(url);
+$('send').onclick = () => {
+  if (!cfg.managerUsername) return alert('Менеджера не вказано в налаштуваннях (Telegram менеджера).');
+  openTg(`https://t.me/${cfg.managerUsername}?text=${encodeURIComponent(currentSummary())}`);
+};
+$('share').onclick = () => {
+  const text = currentSummary();
+  if (tg) return tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(location.origin + location.pathname)}&text=${encodeURIComponent(text)}`);
+  navigator.share ? navigator.share({ text }) : navigator.clipboard.writeText(text).then(() => alert('Скопійовано'));
+};
+// Бот удома відкриває лот, надсилає фото, точний об'єм і розрахунок
+$('photos').onclick = () => {
+  const p = startParam(lot, last.inp.bid);
+  if (p) openTg(`https://t.me/${cfg.botUsername}?start=${p}`);
+};
+
+// ---------- Адмінка ставок ----------
+const SCALARS = [
+  ['usdUah', 'Курс $ → ₴'], ['eurUsd', 'Курс € → $'],
+  ['auctionEntry', 'Вхід і покупка на аукціоні (Copart і IAAI), $'],
+  ['payment.fixed', 'Оплата лоту: фіксовано, $'], ['payment.percent', 'Оплата лоту: %'],
+  ['lithuania', 'Комплекс послуг Литва, $'],
+  ['customs.deliveryForCustomsValue', 'Доставка для митної вартості, $'],
+  ['customs.dutyPercent', 'Мито, %'], ['customs.exciseEurPerCc', 'Акциз, € за см³'], ['customs.vatPercent', 'ПДВ, %'],
+  ['lvivKyiv', 'Доставка Львів – Київ, $'], ['broker', 'Брокер, $'],
+  ['services', 'Послуги підбору, $'], ['certification', 'Сертифікація, $'], ['registration', 'Постановка на облік, $'],
+];
+const getP = (o, p) => p.split('.').reduce((x, k) => x[k], o);
+const setP = (o, p, v) => { const ks = p.split('.'); const k = ks.pop(); ks.reduce((x, y) => x[y], o)[k] = v; };
+const inp = (attrs, val, type = 'text') => `<input type="${type}" ${type === 'number' ? 'step="any"' : ''} ${attrs} value="${esc(val ?? '')}">`;
+
+const opt = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
+function feeEditor(ai, fi, f) {
+  const at = `data-a="${ai}" data-fi="${fi}"`;
+  const tiers = f.tiers?.length;
+  return `<div class="fee" style="border-bottom:1px solid var(--line);padding:10px 0">
+    <div style="display:flex;gap:6px;align-items:center">
+      ${inp(`${at} data-f="name" style="flex:1;text-align:left;font-weight:600"`, f.name)}
+      <button class="del" data-delfee="${ai}" data-fi="${fi}">✕</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+      <select ${at} data-f="mode" style="width:auto">${opt('flat', 'фіксована сума', tiers ? 'tiers' : 'flat')}${opt('tiers', 'за ціною лота', tiers ? 'tiers' : 'flat')}</select>
+      <label style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox" ${at} data-f="inCustoms" style="width:auto" ${f.inCustoms ? 'checked' : ''}> в митну вартість</label>
+    </div>
+    ${tiers ? `<details style="margin-top:6px"><summary style="color:var(--hint);font-size:13px">Таблиця: ${f.tiers.length} діапазонів</summary>
+      <table><tr><td><small>Ціна до, $ (порожньо = більше)</small></td><td><small>Збір, $</small></td><td><small>або %</small></td><td></td></tr>
+      ${f.tiers.map((t, j) => `<tr>
+        <td class="n">${inp(`${at} data-t="${j}" data-f="upTo"`, t.upTo, 'number')}</td>
+        <td class="n">${inp(`${at} data-t="${j}" data-f="fee"`, t.fee, 'number')}</td>
+        <td class="n">${inp(`${at} data-t="${j}" data-f="percent"`, t.percent, 'number')}</td>
+        <td style="width:30px"><button class="del" data-deltier="${ai}" data-fi="${fi}" data-t="${j}">✕</button></td></tr>`).join('')}
+      </table><button data-addtier="${ai}" data-fi="${fi}">+ Діапазон</button></details>`
+    : `<div class="row" style="border:0;padding-bottom:0"><label>Сума, $</label>${inp(`${at} data-f="amount"`, f.amount, 'number')}</div>`}
+  </div>`;
+}
+
+function renderAdmin() {
+  $('admin').innerHTML = `
+    <h2>Загальне</h2><div class="card">
+      <div class="row"><label>Telegram менеджера<small>без @</small></label>${inp('data-text="managerUsername" style="text-align:left"', cfg.managerUsername)}</div>
+      <div class="row"><label>Бот (для фото лота)<small>без @, напр. moto_usa_bot</small></label>${inp('data-text="botUsername" style="text-align:left"', cfg.botUsername)}</div>
+      <div class="row"><label>Адреса сервера (API)<small>напр. https://moto.ваш-домен.com</small></label>${inp('data-text="apiUrl" style="text-align:left"', cfg.apiUrl)}</div>
+      ${SCALARS.map(([p, l]) => `<div class="row"><label>${l}</label>${inp(`data-path="${p}"`, getP(cfg, p), 'number')}</div>`).join('')}
+    </div>
+
+    <h2>Доставка по США (зони)</h2><div class="card"><table>
+      <tr><td><small>Зона</small></td><td><small>Ціна, $</small></td><td><small>Фрахт за замовч.</small></td><td></td></tr>
+      ${cfg.usDelivery.map((z, i) => `
+      <tr><td>${inp(`data-list="usDelivery" data-i="${i}" data-f="name"`, z.name)}</td>
+        <td class="n" style="width:80px">${inp(`data-list="usDelivery" data-i="${i}" data-f="price"`, z.price, 'number')}</td>
+        <td style="width:120px"><select data-list="usDelivery" data-i="${i}" data-f="freight">${cfg.freight.map((f, j) => `<option value="${j}" ${+z.freight === j ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></td>
+        <td style="width:30px"><button class="del" data-del="usDelivery" data-i="${i}">✕</button></td></tr>
+      <tr><td colspan="4">${inp(`data-list="usDelivery" data-i="${i}" data-f="states" placeholder="штати через пробіл: CA NV AZ"`, z.states)}</td></tr>`).join('')}
+    </table><button data-add="usDelivery">+ Зона</button></div>
+
+    <h2>Фрахт</h2><div class="card"><table>
+      ${cfg.freight.map((x, i) => `<tr><td>${inp(`data-list="freight" data-i="${i}" data-f="name"`, x.name)}</td>
+        <td class="n" style="width:90px">${inp(`data-list="freight" data-i="${i}" data-f="price"`, x.price, 'number')}</td>
+        <td style="width:30px"><button class="del" data-del="freight" data-i="${i}">✕</button></td></tr>`).join('')}
+    </table><button data-add="freight">+ Маршрут</button></div>
+
+    ${cfg.auctions.map((a, ai) => `<h2>Збори: ${esc(a.name)}</h2><div class="card">
+      ${a.note ? `<div class="note">${esc(a.note)}</div>` : ''}
+      <div class="hintline" style="padding-top:6px">Клієнт бачить усі збори нижче одним рядком «Комісія аукціону».</div>
+      ${(a.fees || []).map((f, fi) => feeEditor(ai, fi, f)).join('')}
+      <div style="padding:10px 0"><button data-addfee="${ai}">+ Збір</button></div></div>`).join('')}
+
+    <h2>Об'єм двигуна за моделлю</h2><div class="card">
+      <div class="note">Перевіряються згори вниз, спрацьовує перше правило, що підійшло. Шаблон — регулярний вираз по коду моделі з посилання (напр. ^fltrx).</div>
+      <table><tr><td><small>Шаблон моделі</small></td><td><small>Рік від</small></td><td><small>до</small></td><td><small>см³</small></td><td></td></tr>
+      ${cfg.ccRules.map((r, i) => `<tr>
+        <td>${inp(`data-list="ccRules" data-i="${i}" data-f="pattern"`, r.pattern)}</td>
+        <td class="n" style="width:62px">${inp(`data-list="ccRules" data-i="${i}" data-f="from"`, r.from, 'number')}</td>
+        <td class="n" style="width:62px">${inp(`data-list="ccRules" data-i="${i}" data-f="to"`, r.to, 'number')}</td>
+        <td class="n" style="width:66px">${inp(`data-list="ccRules" data-i="${i}" data-f="cc"`, r.cc, 'number')}</td>
+        <td style="width:30px"><button class="del" data-del="ccRules" data-i="${i}">✕</button></td></tr>`).join('')}
+      </table><button data-add="ccRules">+ Правило</button></div>
+
+    <div class="actions"><button class="primary" id="exportCfg">Завантажити config.json</button><button id="resetCfg">Скинути</button></div>
+    <p style="color:var(--hint);font-size:13px;margin:10px 4px">Зміни діють одразу на цьому пристрої. Щоб їх побачили всі клієнти й бот, завантажте config.json і замініть ним файл на хостингу.</p>`;
+}
+
+const NEW_ROW = { usDelivery: { name: 'Нова зона', price: 0, freight: 0, states: '' }, freight: { name: 'Новий маршрут', price: 0 }, ccRules: { pattern: '', from: null, to: null, cc: 0 } };
+
+function onAdminChange(e) {
+  const el = e.target, d = el.dataset;
+  const isNum = el.type === 'number' || d.f === 'freight';
+  const v = el.type === 'checkbox' ? el.checked : isNum ? (el.value === '' ? null : +el.value) : el.value;
+  let rerender = false;
+  if (d.text) cfg[d.text] = v.replace(/^@/, '').trim();
+  else if (d.path) setP(cfg, d.path, v ?? 0);
+  else if (d.list) cfg[d.list][d.i][d.f] = v;
+  else if (d.a != null) {
+    const f = cfg.auctions[d.a].fees[d.fi];
+    if (d.t != null) {
+      const t = f.tiers[d.t];
+      if (v == null) { delete t[d.f]; if (d.f === 'upTo') t.upTo = null; } else t[d.f] = v;
+    } else if (d.f === 'mode') {
+      if (v === 'tiers') { f.tiers = [{ upTo: null, fee: +f.amount || 0 }]; delete f.amount; }
+      else { f.amount = f.tiers?.[0]?.fee || 0; delete f.tiers; }
+      rerender = true;
+    } else f[d.f] = d.f === 'amount' ? (v ?? 0) : v;
+  }
+  else return;
+  saveLocal(); if (rerender) renderAdmin(); fillSelects(); onLink();
+}
+$('admin').addEventListener('input', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') onAdminChange(e); });
+$('admin').addEventListener('change', e => { if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') onAdminChange(e); });
+$('admin').addEventListener('click', e => {
+  const d = e.target.dataset;
+  if (d.add) cfg[d.add].push(structuredClone(NEW_ROW[d.add]));
+  else if (d.del) cfg[d.del].splice(d.i, 1);
+  else if (d.addfee) (cfg.auctions[d.addfee].fees ||= []).push({ name: 'Новий збір', inCustoms: false, amount: 0 });
+  else if (d.delfee) cfg.auctions[d.delfee].fees.splice(d.fi, 1);
+  else if (d.addtier) cfg.auctions[d.addtier].fees[d.fi].tiers.push({ upTo: null, fee: 0 });
+  else if (d.deltier) cfg.auctions[d.deltier].fees[d.fi].tiers.splice(d.t, 1);
+  else if (e.target.id === 'exportCfg') {
+    const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+    Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'config.json' }).click();
+    return;
+  } else if (e.target.id === 'resetCfg') { localStorage.removeItem('motoCfg'); location.reload(); return; }
+  else return;
+  saveLocal(); renderAdmin(); fillSelects(); onLink();
+});
+const saveLocal = () => localStorage.setItem('motoCfg', JSON.stringify(cfg));
+
+$('tabs').onclick = e => {
+  const t = e.target.dataset.tab; if (!t) return;
+  [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('calc').classList.toggle('hidden', t !== 'calc');
+  $('admin').classList.toggle('hidden', t !== 'admin');
+};
+
+// ---------- Старт ----------
+try {
+  const r = await fetch('config.json', { cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status);
+  cfg = await r.json();
+  const local = isAdmin && localStorage.getItem('motoCfg');
+  if (local) { const l = JSON.parse(local); if (l.version === cfg.version) cfg = l; }
+  if (isAdmin) { $('adminTab').classList.remove('hidden'); renderAdmin(); }
+  fillSelects();
+  const fromStart = new URLSearchParams(location.search).get('lot');
+  if (fromStart && /^https?:/.test(fromStart)) $('link').value = fromStart;
+  onLink();
+} catch (e) {
+  document.querySelector('main').innerHTML = '<h1>Не вдалося завантажити ставки (config.json)</h1>';
+  console.error(e);
+}
+</script>
+</body>
+</html>
