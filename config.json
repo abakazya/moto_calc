@@ -1,8 +1,8 @@
 {
-  "version": 5,
+  "version": 7,
   "managerUsername": "Bigtwin_ua",
-  "botUsername": "",
-  "apiUrl": "",
+  "botUsername": "Bigtwin_motorcycles_agent",
+  "apiUrl": "https://homeassistant.taile72de2.ts.net:8443",
   "usdUah": 45.5,
   "eurUsd": 1.14,
   "auctionEntry": 250,
